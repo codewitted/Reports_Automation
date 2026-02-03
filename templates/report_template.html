@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Jira Report</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f4f6f8;
+            color: #333;
+            margin: 0;
+            padding: 20px;
+        }
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            background: #fff;
+            padding: 40px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        header {
+            margin-bottom: 40px;
+            border-bottom: 2px solid #0052cc;
+            padding-bottom: 20px;
+        }
+        h1 {
+            color: #172b4d;
+            margin: 0;
+        }
+        .meta {
+            color: #6b778c;
+            font-size: 0.9em;
+            margin-top: 5px;
+        }
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 40px;
+        }
+        .stat-card {
+            background: #f4f5f7;
+            padding: 20px;
+            border-radius: 6px;
+            text-align: center;
+        }
+        .stat-number {
+            font-size: 2em;
+            font-weight: bold;
+            color: #0052cc;
+        }
+        .stat-label {
+            color: #5e6c84;
+            text-transform: uppercase;
+            font-size: 0.8em;
+            letter-spacing: 1px;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+        th, td {
+            text-align: left;
+            padding: 12px;
+            border-bottom: 1px solid #dfe1e6;
+        }
+        th {
+            background-color: #f4f5f7;
+            color: #5e6c84;
+            font-weight: 600;
+        }
+        tr:hover {
+            background-color: #fafbfc;
+        }
+        .status-badge {
+            display: inline-block;
+            padding: 2px 8px;
+            border-radius: 3px;
+            font-size: 0.85em;
+            font-weight: 600;
+            background: #dfe1e6;
+            color: #42526e;
+        }
+        .priority-high { color: #de350b; }
+        .priority-medium { color: #ff991f; }
+        .priority-low { color: #00875a; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Client Jira Report</h1>
+            <div class="meta">Generated on {{ generated_at }}</div>
+        </header>
+
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-number">{{ total_tickets }}</div>
+                <div class="stat-label">Total Tickets</div>
+            </div>
+            <!-- Dynamic stats for top status -->
+             {% for status, count in status_counts.items() %}
+             <div class="stat-card">
+                <div class="stat-number">{{ count }}</div>
+                <div class="stat-label">{{ status }}</div>
+            </div>
+             {% endfor %}
+        </div>
+
+        <h2>Ticket Details</h2>
+        <table>
+            <thead>
+                <tr>
+                    <th>Key</th>
+                    <th>Summary</th>
+                    <th>Type</th>
+                    <th>Status</th>
+                    <th>Priority</th>
+                    <th>Assignee</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for ticket in tickets %}
+                <tr>
+                    <td><a href="#" style="color: #0052cc; text-decoration: none;">{{ ticket.key }}</a></td>
+                    <td>{{ ticket.fields.summary }}</td>
+                    <td>{{ ticket.fields.issuetype.name if ticket.fields.issuetype else '-' }}</td>
+                    <td><span class="status-badge">{{ ticket.fields.status.name }}</span></td>
+                    <td class="priority-{{ 'high' if ticket.fields.priority.name in ['High', 'Critical', 'Highest'] else 'low' }}">
+                        {{ ticket.fields.priority.name if ticket.fields.priority else '-' }}
+                    </td>
+                    <td>{{ ticket.fields.assignee.displayName if ticket.fields.assignee else 'Unassigned' }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</body>
+</html>
